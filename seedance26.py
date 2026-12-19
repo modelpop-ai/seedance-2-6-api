@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import socket
 import sys
 import time
 import urllib.error
@@ -36,7 +37,7 @@ TRANSIENT_HTTP_CODES = {429, 500, 502, 503, 504}
 
 
 class TransientAPIError(RuntimeError):
-    """Raised on retryable HTTP 429/5xx or non-JSON upstream responses."""
+    """Raised on retryable HTTP 429/5xx, socket/timeout disconnects, or non-JSON upstream responses."""
 
 
 def is_trusted_auth_url(target_url: str, base_url: str = DEFAULT_BASE_URL) -> bool:
@@ -53,7 +54,7 @@ def is_trusted_auth_url(target_url: str, base_url: str = DEFAULT_BASE_URL) -> bo
 
 def build_download_headers(download_url: str, api_key: str, base_url: str = DEFAULT_BASE_URL) -> dict[str, str]:
     """Attach Authorization Bearer ONLY for trusted ModelPop hosts (never leak keys to third-party CDNs)."""
-    headers = {"User-Agent": "seedance-2-6-api-python/1.0.0"}
+    headers = {"User-Agent": "seedance-2-6-api-python/1.1.0"}
     if is_trusted_auth_url(download_url, base_url):
         headers["Authorization"] = f"Bearer {api_key}"
     return headers
@@ -107,12 +108,16 @@ def build_seedance26_payload(
         raise ValueError(f"last_frame must be a public https:// URL (got {clean_last[:40]!r}).")
 
     extra_imgs = _validate_https_urls(images or [], "images", rules["max_images"])
-    total_imgs = len([u for u in [clean_first, clean_last] if u]) + len(extra_imgs)
-    if total_imgs > rules["max_images"]:
-        raise ValueError(f"{clean_model} allows at most {rules['max_images']} total images (got {total_imgs}).")
-
     clean_videos = _validate_https_urls(video_urls or [], "video_urls", rules["max_videos"])
     clean_audios = _validate_https_urls(audio_urls or [], "audio_urls", rules["max_audios"])
+
+    # Production backend mutual-exclusion rules (aligned 1:1 with ModelPop MCP v1.1.7)
+    if clean_last and not clean_first:
+        raise ValueError(f"{clean_model} requires first_frame whenever last_frame is provided.")
+    if (clean_first or clean_last) and extra_imgs:
+        raise ValueError(f"{clean_model} does not allow mixing first_frame/last_frame with images.")
+    if clean_last and clean_videos:
+        raise ValueError(f"{clean_model} does not allow mixing first_frame/last_frame with video_urls.")
 
     body: dict[str, Any] = {
         "model": clean_model,
@@ -125,11 +130,13 @@ def build_seedance26_payload(
     clean_ratio = (aspect_ratio or "").strip()
     if clean_ratio:
         body["aspect_ratio"] = clean_ratio
-    if clean_first:
+    if clean_first and clean_last:
         body["first_frame"] = clean_first
-    if clean_last:
         body["last_frame"] = clean_last
-    if extra_imgs:
+    elif clean_first:
+        # Single first_frame normalizes into images[] to match production gateway & MCP v1.1.7
+        body["images"] = [clean_first]
+    elif extra_imgs:
         body["images"] = extra_imgs
     if clean_videos:
         body["video_urls"] = clean_videos
@@ -163,7 +170,7 @@ def _request_json(
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Accept": "application/json",
-        "User-Agent": "seedance-2-6-api-python/1.0.0",
+        "User-Agent": "seedance-2-6-api-python/1.1.0",
     }
     data = None
     if payload is not None:
@@ -188,8 +195,8 @@ def _request_json(
         if exc.code in TRANSIENT_HTTP_CODES:
             raise TransientAPIError(f"Transient HTTP {exc.code} on {method} {url}: {body[:300]}") from exc
         raise RuntimeError(f"HTTP {exc.code} on {method} {url}: {body[:500]}") from exc
-    except urllib.error.URLError as exc:
-        raise TransientAPIError(f"Network error on {method} {url}: {exc}") from exc
+    except (urllib.error.URLError, TimeoutError, socket.timeout, OSError) as exc:
+        raise TransientAPIError(f"Network/timeout error on {method} {url}: {exc}") from exc
 
 
 def generate_seedance26_video(
