@@ -18,7 +18,43 @@ Minimal, zero-dependency **Python** and **Node.js 18+** CLI & SDK for **ByteDanc
 | **`seedance-2.6-flash`** *(companion tier)* | Standard (no ref video) | **`$0.119/s`** (`$0.595/5s`) | **`$0.269/s`** (`$1.345/5s`) | — | Companion tier (`-26%` to `-33%` vs BytePlus international official list `$0.160/$0.399/s`; `~16` 5s 720p clips per `$10`) |
 | **`seedance-2.6-flash`** *(ModelPop AI)* | **Omni-Ref w/ `video_urls`** | **`$0.199/s`** flat | **`$0.449/s`** flat | — | Flat per-output-second rate; up to `10` imgs / `5` videos / `5` audios |
 
-*`$0/month` subscription · `0%` top-up fee (`$5` min prepaid via Waffo Pancake MoR — Card / Apple Pay / Google Pay / Alipay / WeChat Pay & local wallets) · 44.1 kHz stereo audio always included · **3-tier cross-site redundancy** & **100% true native resolution** (zero upscaling).*
+*`$0/month` subscription · `0%` top-up fee (`$5` min prepaid via Waffo Pancake MoR — Card / Apple Pay / Google Pay / Alipay / WeChat Pay & local wallets; consumed API credits are non-refundable, remaining unused prepaid balance refundable within 14 days) · 44.1 kHz stereo audio always included · **3-tier cross-site redundancy** & **100% true native resolution** (zero upscaling).*
+
+---
+
+## Copy-Ready `cURL` — Native `4K` & Omni-Reference `@Video1` (`POST /v1/videos`)
+
+```bash
+# 1. Native 4K (3840x2160) Text-to-Video with synchronized stereo audio ($0.719/s = $3.595 for 5s)
+curl -sS -X POST https://modelpop.dev/v1/videos \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: s26-4k-$(date +%s)" \
+  -d '{
+    "model": "seedance-2.6",
+    "prompt": "Slow 35mm dolly-in on a ceramic espresso bar at dawn, steam curling in warm sunlight, soft cafe ambience and ceramic clink",
+    "duration": 5,
+    "resolution": "4k",
+    "aspect_ratio": "16:9"
+  }'
+
+# 2. Omni-Reference (@Image1 + @Video1 camera transfer — deterministic flat per-output-second billing)
+curl -sS -X POST https://modelpop.dev/v1/videos \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: s26-omni-$(date +%s)" \
+  -d '{
+    "model": "seedance-2.6",
+    "prompt": "Preserve the exact camera orbit from @Video1 with the character from @Image1 walking through rain-slicked neon pavement, synchronized rain and footsteps",
+    "duration": 6,
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "images": ["https://example.com/character.png"],
+    "video_urls": ["https://example.com/orbit-ref.mp4"]
+  }'
+```
+
+Poll `GET https://modelpop.dev/v1/videos/<id>` every `15` seconds (`>= 20 min` client timeout) until `status` is `completed`, then download `video_url` (or `GET /v1/videos/<id>/content`).
 
 ---
 
@@ -86,24 +122,6 @@ node seedance26.mjs \
   --ratio 16:9 \
   --out vinyl_bar_1080p.mp4
 ```
-
-## Minimal `curl` Example (`POST /v1/videos`)
-
-```bash
-curl -sS -X POST https://modelpop.dev/v1/videos \
-  -H "Authorization: Bearer $MODELPOP_API_KEY" \
-  -H "Content-Type: application/json" \
-  -H "Idempotency-Key: s26-demo-$(date +%s)" \
-  -d '{
-    "model": "seedance-2.6",
-    "prompt": "Slow 35mm dolly-in on a ceramic espresso bar at dawn, steam curling in warm sunlight, soft cafe ambience",
-    "duration": 5,
-    "resolution": "4k",
-    "aspect_ratio": "16:9"
-  }'
-```
-
-Poll `GET https://modelpop.dev/v1/videos/<id>` every `15` seconds (`>= 20 min` timeout) until `status` is `completed`, then download `video_url` (or `GET /v1/videos/<id>/content`).
 
 ---
 
