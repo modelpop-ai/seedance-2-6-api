@@ -111,7 +111,7 @@ def build_seedance26_payload(
     clean_videos = _validate_https_urls(video_urls or [], "video_urls", rules["max_videos"])
     clean_audios = _validate_https_urls(audio_urls or [], "audio_urls", rules["max_audios"])
 
-    # Production backend mutual-exclusion rules (aligned 1:1 with ModelPop MCP v1.1.7)
+    # Production backend mutual-exclusion rules (aligned 1:1 with ModelPop MCP v1.1.10)
     if clean_last and not clean_first:
         raise ValueError(f"{clean_model} requires first_frame whenever last_frame is provided.")
     if (clean_first or clean_last) and extra_imgs:
@@ -134,7 +134,7 @@ def build_seedance26_payload(
         body["first_frame"] = clean_first
         body["last_frame"] = clean_last
     elif clean_first:
-        # Single first_frame normalizes into images[] to match production gateway & MCP v1.1.7
+        # Single first_frame normalizes into images[] to match production gateway & MCP v1.1.10
         body["images"] = [clean_first]
     elif extra_imgs:
         body["images"] = extra_imgs
