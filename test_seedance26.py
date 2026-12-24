@@ -35,7 +35,7 @@ class Seedance26Tests(unittest.TestCase):
                 last_frame="https://example.com/end.png",
                 video_urls=["https://example.com/ref.mp4"],
             )
-        # Lone first_frame normalizes to images[] (matches production MCP v1.1.7)
+        # Lone first_frame normalizes to images[] (matches production MCP v1.1.10)
         lone = seedance26.build_seedance26_payload(prompt="test", first_frame="https://example.com/start.png")
         self.assertEqual(lone["images"], ["https://example.com/start.png"])
         self.assertNotIn("first_frame", lone)
