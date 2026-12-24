@@ -67,7 +67,7 @@ ModelPop's **`seedance-2.6`** & **`seedance-2.6-flash`** routes run on **3-tier 
 
 ---
 
-## Built-In `$0` Pre-Flight Guardrails (Aligned 1:1 with Production MCP `v1.1.8`)
+## Built-In `$0` Pre-Flight Guardrails (Aligned 1:1 with Production MCP `v1.1.10`)
 
 1. **Integer Duration Only (`4..30`):** Rejects fractional durations and `duration=-1` pre-flight (`$0` charged).
 2. **Resolution Tier Guard:** Rejects `480p` on both 2.6 models and rejects `4k` on `seedance-2.6-flash` pre-flight (`$0` charged).
@@ -127,9 +127,9 @@ node seedance26.mjs \
 
 ## Ecosystem Integrations (All MIT Open-Source)
 
-- **Hosted Remote HTTP MCP (`https://modelpop.dev/mcp`, `v1.1.8` · `mcptry 100/100`, `#1` in Design & Creative) & npm Server:** https://github.com/modelpop-ai/modelpop-mcp-server
-- **Agent Skills (`npx skills add modelpop-ai/skills`, `v1.2.1`):** https://github.com/modelpop-ai/skills
-- **ComfyUI Manager (Official 1-Click Install, `v1.0.2`) & n8n Node (`v1.0.4`):** https://github.com/modelpop-ai/comfyui-modelpop · https://github.com/modelpop-ai/n8n-nodes-modelpop
+- **Hosted Remote HTTP MCP (`https://modelpop.dev/mcp`, `v1.1.10` · `mcptry 100/100`, `#1` in Design & Creative) & npm Server:** https://github.com/modelpop-ai/modelpop-mcp-server
+- **Agent Skills (`npx skills add modelpop-ai/skills`, `v1.2.3`):** https://github.com/modelpop-ai/skills
+- **ComfyUI Manager (Official 1-Click Install, `v1.0.3`) & n8n Node (`v1.0.6`):** https://github.com/modelpop-ai/comfyui-modelpop · https://github.com/modelpop-ai/n8n-nodes-modelpop
 - **Companion Zero-Dependency SDKs:** [`claude-opus-5-6-api`](https://github.com/modelpop-ai/claude-opus-5-6-api) · [`gpt-6-3-astra-api`](https://github.com/modelpop-ai/gpt-6-3-astra-api) · [`kling-4-5-api`](https://github.com/modelpop-ai/kling-4-5-api) · [`minimax-h3-api`](https://github.com/modelpop-ai/minimax-h3-api) · [`magi-2-api`](https://github.com/modelpop-ai/magi-2-api) · [`happywan-api`](https://github.com/modelpop-ai/happywan-api) · [`midjourney-rest-api`](https://github.com/modelpop-ai/midjourney-rest-api) · [`nano-banana-3-api`](https://github.com/modelpop-ai/nano-banana-3-api)
 
 ## Run Unit Tests (Zero External Dependencies)
