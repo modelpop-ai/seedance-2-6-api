@@ -92,7 +92,7 @@ export function buildSeedance26Payload({
   const cleanVideos = validateHttpsList(videoUrls, 'videoUrls', rules.maxVideos)
   const cleanAudios = validateHttpsList(audioUrls, 'audioUrls', rules.maxAudios)
 
-  // Production backend mutual-exclusion rules (aligned 1:1 with ModelPop MCP v1.1.7)
+  // Production backend mutual-exclusion rules (aligned 1:1 with ModelPop MCP v1.1.10)
   if (cleanLast && !cleanFirst) {
     throw new Error(`${cleanModel} requires firstFrame whenever lastFrame is provided.`)
   }
@@ -117,7 +117,7 @@ export function buildSeedance26Payload({
     body.first_frame = cleanFirst
     body.last_frame = cleanLast
   } else if (cleanFirst) {
-    // Single firstFrame normalizes into images[] to match production gateway & MCP v1.1.7
+    // Single firstFrame normalizes into images[] to match production gateway & MCP v1.1.10
     body.images = [cleanFirst]
   } else if (cleanImages.length) {
     body.images = cleanImages
